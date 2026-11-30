@@ -144,9 +144,11 @@ jobs:
           }
           PKGBUILD
 
+          # 产物是已编译的 Electron 应用：gtk3/nss 等只是运行时依赖，
+          # 构建容器里没装，makepkg 会在依赖检查处中止，故用 --nodeps
           useradd -m builder
           chown -R builder /tmp/build
-          su builder -c 'cd /tmp/build && makepkg -f --noconfirm'
+          su builder -c 'cd /tmp/build && makepkg -f --noconfirm --nodeps'
 
       - name: Upload pacman package
         uses: actions/upload-artifact@v4
