@@ -21,6 +21,7 @@
 
 ### 变更
 
+- README 提供英文版（`README.md`），中文版保留为 `README.zh-CN.md`；仓库元数据、appId 与 Issue 模板统一指向 `kms413/musicly`
 - **应用图标重做**：钴蓝渐变方格 + B 站粉角光 + 白色八分音符，附带 16/24/32/48/64/128/256/512/1024 全套
   尺寸、Windows `.ico` 与 macOS `.icns`；小尺寸单独绘制（16–24px 用四分音符，32–48px 用加粗符尾），
   生成脚本见 `build/icon/`
