@@ -39,6 +39,22 @@
   不再依赖组件库的 clip-path 实现，几何与配色在任何主题下一致
 - 发布流水线扩展到四平台：Linux（deb + AppImage）、Arch（pacman）、Windows（NSIS）、macOS（dmg + zip，x64/arm64）
 
+## [1.0.1] — 2026-11-30
+
+### 修复
+
+- **Linux deb 无法生成**：`package.json` 的 `author` 缺 `email`，electron-builder 的 deb target 需要它填 maintainer
+  字段，导致 Release 里 Linux job 全红（AppImage / Windows / macOS 不受影响）
+- **Arch pacman 包无法生成**：构建容器没有装 `gtk3` 等运行时依赖，`makepkg` 在依赖检查处中止，改为 `--nodeps`
+- **Ubuntu 24.04 上 `dpkg -i` 报依赖不满足**：`deb.depends` 显式列出依赖并同时接受旧名与 `*t64` 新名
+  （`libgtk-3-0 | libgtk-3-0t64` 等），并补上 `libdrm2` / `libgbm1`
+
+### 变更
+
+- Release 流水线新增 **deb 安装冒烟测试**：在 `ubuntu:24.04` / `ubuntu:22.04` / `debian:12` 三个干净镜像里
+  `apt install` 发布的 deb，校验 `/opt/Musicly/musicly` 可执行、桌面文件存在、`ldd` 无缺失共享库，并验证能干净卸载；
+  该步骤不通过则 Release 不发布
+
 ## [1.0.0] — 2026-11-30
 
 首个公开版本（AGPL-3.0-or-later）。
@@ -71,4 +87,5 @@
 - 卡片悬停不再整块位移，改为封面内部缩放 + 蒙层 + 播放键浮出
 - 列表页去掉「识别度低」的随机装饰，改用真实信息（榜单名次、播放中频谱、有效数量）
 
+[1.0.1]: https://github.com/kms413/musicly/releases/tag/v1.0.1
 [1.0.0]: https://github.com/kms413/musicly/releases/tag/v1.0.0

@@ -1,7 +1,7 @@
 {
   "name": "musicly",
   "productName": "Musicly",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Turn Bilibili into your music player — a Fluent Design desktop client (Vue 3 + Electron, clean-room rewrite)",
   "main": "out/main/index.js",
   "author": {

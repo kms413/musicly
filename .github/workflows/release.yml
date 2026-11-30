@@ -73,6 +73,43 @@ jobs:
           path: release/pkg-meta
           if-no-files-found: error
 
+  # ------------------------------------------------- DEB install smoke ----
+  # 包本身能否在干净系统上装成功，必须在发布前证明：apt 解析 Depends、
+  # postinst 跑通、/opt/Musicly 可执行、没有缺失的共享库、能干净卸载。
+  # 这一步失败就不发布会装不上的 deb。
+  linux-smoke:
+    name: DEB install smoke (${{ matrix.image }})
+    needs: linux
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['ubuntu:24.04', 'ubuntu:22.04', 'debian:12']
+    container:
+      image: ${{ matrix.image }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-packages
+          path: /tmp/deb
+      - name: Install like a user
+        run: |
+          set -eux
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y /tmp/deb/musicly-*.deb
+          dpkg -s musicly | grep -E '^(Status|Version|Depends)'
+      - name: Assert payload and linkage
+        run: |
+          set -eux
+          test -x /opt/Musicly/musicly
+          test -f /usr/share/applications/musicly.desktop
+          ! ldd /opt/Musicly/musicly | grep 'not found'
+      - name: Purge cleanly
+        run: |
+          set -eux
+          DEBIAN_FRONTEND=noninteractive apt-get purge -y musicly
+          test ! -e /opt/Musicly/musicly
+
   # ----------------------------------------------------------------- Arch --
   arch:
     name: Arch · pacman
@@ -222,7 +259,7 @@ jobs:
   # -------------------------------------------------------------- publish --
   publish:
     name: Publish GitHub Release
-    needs: [linux, arch, windows, macos]
+    needs: [linux, linux-smoke, arch, windows, macos]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
