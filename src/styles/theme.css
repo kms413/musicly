@@ -1,0 +1,507 @@
+/* ============================================================================
+   Musicly — design layer
+   ----------------------------------------------------------------------------
+   Scope:
+     1. tokens      Fluent 2 neutral ramp + ONE accent: Windows blue
+     2. motion      WinUI recipe curves & durations (single source of truth)
+     3. base        resets, focus ring, scrollbars, typography
+     4. shell       Mica-ish backdrop, app window, titlebar
+     5. primitives  page / section / card / empty state / skeleton
+     6. motion notes + global reduced-motion kill-switch
+   Rule: colour is state, never decoration. Hover/press move surfaces by
+   translucency and hairline contrast — not by lifting boxes off the page.
+   ========================================================================= */
+
+/* ============================== 1. TOKENS ================================ */
+
+:root {
+  /* Fluent 2 brand ramp — the only hue in the product */
+  --blue-10: #061724;
+  --blue-20: #082338;
+  --blue-30: #0c3b5e;
+  --blue-40: #0f548c;
+  --blue-50: #115ea3;
+  --blue-60: #0f6cbd;
+  --blue-70: #2886de;
+  --blue-80: #479ef5;
+  --blue-90: #62abf5;
+  --blue-100: #77b7f7;
+  --blue-110: #96c6fa;
+  --blue-120: #b4d6fa;
+  --blue-130: #cfe4fa;
+  --blue-140: #ebf3fc;
+
+  /* ---- accent roles ---- */
+  --accent-fill: light-dark(#0f6cbd, #2b88d8);
+  --accent-fill-hover: light-dark(#115ea3, #3d97e5);
+  --accent-fill-pressed: light-dark(#0c3b5e, #1f6fb2);
+  --accent-on: #ffffff;
+  --accent-fg: light-dark(#0f6cbd, #62abf5);
+  --accent-fg-hover: light-dark(#115ea3, #96c6fa);
+  --accent-soft: light-dark(var(--blue-140), color-mix(in srgb, #62abf5 14%, transparent));
+  --accent-soft-2: light-dark(var(--blue-130), color-mix(in srgb, #62abf5 20%, transparent));
+  --accent-line: light-dark(color-mix(in srgb, #0f6cbd 32%, transparent), color-mix(in srgb, #62abf5 36%, transparent));
+  --accent-glow: light-dark(color-mix(in srgb, #0f6cbd 22%, transparent), color-mix(in srgb, #2b88d8 34%, transparent));
+
+  /* ---- neutrals (WinUI surfaces, not pure black/white) ---- */
+  --bg-shell: light-dark(#f3f3f3, #1f1f1f);
+  --bg-nav: light-dark(#fafafa, #202020);
+  --bg-card: light-dark(#ffffff, #2b2b2b);
+  --bg-card-hover: light-dark(#f7f7f7, #323232);
+  --bg-subtle: light-dark(rgba(0, 0, 0, 0.037), rgba(255, 255, 255, 0.055));
+  --bg-subtle-hover: light-dark(rgba(0, 0, 0, 0.065), rgba(255, 255, 255, 0.085));
+  --bg-subtle-strong: light-dark(rgba(0, 0, 0, 0.09), rgba(255, 255, 255, 0.11));
+  --stroke-hairline: light-dark(rgba(0, 0, 0, 0.085), rgba(255, 255, 255, 0.082));
+  --stroke-strong: light-dark(rgba(0, 0, 0, 0.16), rgba(255, 255, 255, 0.16));
+  --text-1: light-dark(#1a1a1a, #ffffff);
+  --text-2: light-dark(#474747, #d4d4d4);
+  --text-3: light-dark(#696969, #a3a3a3);
+  --text-4: light-dark(#6f6f6f, #8c8c8c);
+  --danger-fg: light-dark(#b42318, #ff9b9b);
+  --shimmer: light-dark(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.07));
+
+  /* ---- radii ---- */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-pill: 999px;
+
+  /* ---- elevation (mono, low-spread, WinUI-like) ---- */
+  --shadow-2: 0 1px 2px light-dark(rgba(0, 0, 0, 0.09), rgba(0, 0, 0, 0.3));
+  --shadow-8: 0 2px 8px light-dark(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.38));
+  --shadow-16: 0 8px 24px light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.45));
+  --shadow-28: 0 16px 48px light-dark(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.58));
+
+  /* ---- type ---- */
+  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', 'Noto Sans SC', 'Source Han Sans SC',
+    'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-display: 'Segoe UI Variable Display', 'Segoe UI', 'Noto Sans SC', 'Source Han Sans SC',
+    'PingFang SC', system-ui, sans-serif;
+  --fs-title: 20px;
+  --fs-section: 15px;
+  --fs-body: 14px;
+  --fs-sm: 12.5px;
+  --fs-xs: 11.5px;
+
+  /* ---- motion: WinUI recipes ---- */
+  --dur-instant: 50ms;
+  --dur-fast: 100ms; /* exits, state flips */
+  --dur-normal: 150ms; /* hover / colour */
+  --dur-gentle: 200ms; /* entrances */
+  --dur-slow: 250ms; /* overlays */
+  --curve-decel: cubic-bezier(0.1, 0.9, 0.2, 1); /* things arriving */
+  --curve-accel: cubic-bezier(0.7, 0, 1, 0.5); /* things leaving */
+  --curve-standard: cubic-bezier(0.8, 0, 0.2, 1); /* on-screen movement */
+  --curve-ease: cubic-bezier(0.33, 0, 0.67, 1); /* loops, ambient */
+
+  /* legacy aliases kept so untouched component styles stay coherent */
+  --brand: var(--accent-fill);
+  --accent: var(--accent-fg);
+  --accent-strong: var(--accent-fill-pressed);
+  --bg-base: var(--bg-shell);
+  --surface: var(--bg-card);
+  --surface-2: var(--bg-subtle);
+  --surface-3: var(--bg-subtle-hover);
+  --stroke: var(--stroke-hairline);
+  --stroke-2: var(--stroke-hairline);
+  --radius: var(--radius-sm);
+  --radius-lg: 8px;
+  --shadow-card: var(--shadow-2);
+  --shadow-float: var(--shadow-16);
+  --ease-fluent: var(--curve-decel);
+  --fui-duration-fast: var(--dur-normal);
+  --fui-duration-normal: var(--dur-slow);
+  --fui-duration-slow: 300ms;
+  --fui-easing: var(--curve-decel);
+  --fui-easing-accelerate: var(--curve-accel);
+  --fui-easing-standard: var(--curve-standard);
+  --playerbar-h: 74px;
+}
+
+/* ---- Fluere component tokens: repoint brand + neutral surfaces at our ramp -- */
+:root {
+  --colorBrandBackground: var(--accent-fill);
+  --colorBrandBackgroundHover: var(--accent-fill-hover);
+  --colorBrandBackgroundPressed: var(--accent-fill-pressed);
+  --colorBrandBackgroundSelected: var(--accent-fill-pressed);
+  --colorBrandBackgroundStatic: var(--accent-fill);
+  --colorBrandBackground2: var(--accent-soft);
+  --colorBrandBackground2Hover: var(--accent-soft-2);
+  --colorBrandBackground3Static: var(--accent-soft-2);
+  --colorBrandBackground4Static: var(--accent-soft-2);
+  --colorBrandBackgroundInverted: #ffffff;
+  --colorBrandBackgroundInvertedHover: #ffffff;
+  --colorBrandBackgroundInvertedPressed: #f2f2f2;
+  --colorBrandBackgroundInvertedSelected: #ffffff;
+  --colorBrandForeground1: var(--accent-fg);
+  --colorBrandForeground2: var(--accent-fg);
+  --colorBrandForeground2Hover: var(--accent-fg-hover);
+  --colorBrandForeground2Pressed: var(--accent-fill-pressed);
+  --colorBrandForegroundLink: var(--accent-fg);
+  --colorBrandForegroundLinkHover: var(--accent-fg-hover);
+  --colorBrandForegroundLinkPressed: var(--accent-fill-pressed);
+  --colorBrandForegroundLinkSelected: var(--accent-fg);
+  --colorBrandForegroundInverted: #ffffff;
+  --colorBrandForegroundInvertedHover: #ffffff;
+  --colorBrandForegroundInvertedPressed: #f2f2f2;
+  --colorBrandForegroundInvertedSelected: #ffffff;
+  --colorBrandForegroundOnLight: #ffffff;
+  --colorBrandForegroundOnLightHover: #ffffff;
+  --colorBrandForegroundOnLightPressed: #ffffff;
+  --colorBrandForegroundOnLightSelected: #ffffff;
+  --colorBrandStroke1: var(--accent-line);
+  --colorBrandStroke2: var(--accent-line);
+  --colorBrandShadowAmbient: var(--accent-glow);
+  --colorBrandShadowKey: var(--accent-glow);
+  --colorCompoundBrandBackground: var(--accent-fill);
+  --colorCompoundBrandBackgroundHover: var(--accent-fill-hover);
+  --colorCompoundBrandBackgroundPressed: var(--accent-fill-pressed);
+  --colorCompoundBrandForeground1: var(--accent-fg);
+  --colorCompoundBrandStroke: var(--accent-fill);
+  --colorCompoundBrandStrokeHover: var(--accent-fill-hover);
+  --colorCompoundBrandStrokePressed: var(--accent-fill-pressed);
+
+  /* surfaces: one card tone, one shell tone, matching hairline separators */
+  --colorNeutralBackground1: var(--bg-card);
+  --colorNeutralBackground2: var(--bg-shell);
+  --colorNeutralCardBackground: var(--bg-card);
+  --colorNeutralCardBackgroundHover: var(--bg-card-hover);
+  --colorNeutralForeground1: var(--text-1);
+  --colorNeutralForeground2: var(--text-2);
+  --colorNeutralForeground3: var(--text-3);
+  --colorNeutralStroke1: var(--stroke-strong);
+  --colorNeutralStroke2: var(--stroke-hairline);
+  /* keep the library's translucency: the nav/content layer must let the Mica
+     washes behind the window show through (0.5 light / 0.3 dark) */
+  --layerFillColorDefault: light-dark(rgba(252, 252, 252, 0.55), rgba(58, 58, 58, 0.32));
+  --dividerStrokeColorDefault: var(--stroke-hairline);
+}
+
+/* theme switch: color-scheme drives every light-dark() above */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='auto'] {
+  color-scheme: light dark;
+}
+
+/* ============================== 2. BASE ================================== */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  color: var(--text-1);
+  background: transparent;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  user-select: none;
+  cursor: default;
+}
+
+::selection {
+  background: var(--accent-line);
+  color: var(--text-1);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--stroke-strong);
+  border: 3px solid transparent;
+  background-clip: content-box;
+  border-radius: var(--radius-pill);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-4);
+  background-clip: content-box;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: none;
+  background: none;
+  cursor: default;
+}
+
+img {
+  -webkit-user-drag: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-fg);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* tabular digits everywhere a number can tick (times, durations, counts) */
+.pb-time,
+.mc-duration,
+.tl-duration,
+.tl-index,
+.qp-duration,
+.np-time,
+.pl-count,
+.dl-pct {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================== 3. SHELL ================================= */
+
+/* Mica stand-in: neutral base + two very low-opacity blue washes.
+   No decorative blobs, no second hue — this is the only "atmosphere" layer.
+   The app window surface is deliberately transparent (see App.vue), so this
+   layer is what the content area actually shows. */
+.mica-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(115% 70% at 0% 0%, color-mix(in srgb, var(--accent-fill) 7%, transparent), transparent 62%),
+    radial-gradient(90% 60% at 100% 100%, color-mix(in srgb, var(--accent-fill) 5%, transparent), transparent 60%),
+    var(--bg-shell);
+}
+
+/* 标题栏整行去掉：窗口顶部只留一条不可见的拖拽带（见 App.vue .titlebar-strip）
+   选择器要比库里的 `.fui-app-window__titlebar[data-v-…]` 更具体才压得住 */
+.fui-app-window .fui-app-window__titlebar {
+  display: none;
+}
+
+.fui-app-window {
+  --fui-app-window-surface: var(--bg-shell);
+  --fui-app-window-border: var(--stroke-hairline);
+}
+
+/* Electron drag regions */
+.fui-app-window__caption-area,
+.fui-app-window__min-drag-region,
+.app-drag {
+  -webkit-app-region: drag;
+}
+.fui-app-window button,
+.fui-app-window input,
+.fui-app-window select,
+.fui-app-window a,
+.fui-app-window [data-fui-app-window-drag-exempt],
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* A progress ring living inside a button must follow that button's foreground:
+   white on an accent button, neutral-disabled when the button is disabled —
+   the same relationship WinUI's AccentButton has between glyph and fill. */
+.fui-button .fui-pr {
+  color: currentColor;
+}
+
+/* App mark: 16px glyph in the titlebar (see App.vue) */
+.app-mark {
+  display: block;
+  flex: none;
+}
+
+/* ============================ 4. PRIMITIVES ============================== */
+
+.page {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  /* 顶部留出隐形标题条的高度，页面标题不会被拖拽带压住 */
+  padding: 36px 28px 30px;
+}
+
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.page-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-title);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  color: var(--text-1);
+}
+
+.page-sub {
+  margin-top: 3px;
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+}
+
+.section {
+  margin-top: 26px;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-section);
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  min-height: 28px;
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--stroke-hairline);
+  border-radius: var(--radius-lg);
+}
+
+.card-hover {
+  transition:
+    background-color var(--dur-normal) var(--curve-ease),
+    border-color var(--dur-normal) var(--curve-ease);
+}
+.card-hover:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--stroke-strong);
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+  transition:
+    background-color var(--dur-normal) var(--curve-ease),
+    color var(--dur-normal) var(--curve-ease);
+}
+.icon-btn:hover {
+  background: var(--bg-subtle);
+  color: var(--text-1);
+}
+.icon-btn:active {
+  background: var(--bg-subtle-hover);
+}
+.icon-btn.active {
+  color: var(--accent-fg);
+  background: var(--accent-soft);
+}
+
+/* Empty states: a muted disc, one line of direction, nothing else */
+.empty-hint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 64px 20px;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+.empty-hint > svg {
+  box-sizing: content-box;
+  padding: 14px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  color: var(--text-4);
+}
+
+.hscroll {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+.hscroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Skeleton: a single sweeping sheen on a neutral block (transform only) */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-subtle);
+  border-radius: var(--radius-md);
+}
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, var(--shimmer) 50%, transparent 80%);
+  transform: translateX(-100%);
+  animation: skeleton-sweep 1.6s var(--curve-ease) infinite;
+}
+@keyframes skeleton-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* =========================== 5. MOTION NOTES ============================
+   Motion lives with the element it belongs to, so each pair of enter/exit
+   curves is visible next to its markup:
+     page frame        App.vue          (@keyframes view-enter, enter-only)
+     immersive view    NowPlaying.vue   (.dialog-* 250ms decel / 150ms accel)
+     import dialog     Playlists.vue    (.modal-*  200ms decel / 100ms accel)
+     toasts            Toasts.vue       (.toast-*  200ms decel / 100ms accel)
+   Every one of them is enter-from-opacity-0 + a transform of <= 12px: short,
+   reversible, and driven by the same three curves defined in section 1.
+   ======================================================================== */
+
+/* =========================== 6. REDUCED MOTION ========================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .skeleton::after {
+    display: none;
+  }
+}

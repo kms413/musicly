@@ -1,0 +1,63 @@
+{
+  "name": "musicly",
+  "productName": "Musicly",
+  "version": "1.0.0",
+  "description": "Turn Bilibili into your music player — a Fluent Design desktop client (Vue 3 + Electron, clean-room rewrite)",
+  "main": "out/main/index.js",
+  "author": {
+    "name": "kms413",
+    "url": "https://github.com/kms413"
+  },
+  "license": "AGPL-3.0-or-later",
+  "private": false,
+  "homepage": "https://github.com/kms413/musicly#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kms413/musicly.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kms413/musicly/issues"
+  },
+  "keywords": [
+    "electron",
+    "vue3",
+    "fluent-design",
+    "winui3",
+    "bilibili",
+    "music-player",
+    "linux",
+    "agpl"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "icons": "python3 build/icon/render-icons.py",
+    "assets": "node scripts/gen-assets.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && vue-tsc --noEmit -p tsconfig.web.json",
+    "build:linux": "electron-vite build && electron-builder --linux",
+    "icons:fluent": "node scripts/gen-icons.mjs"
+  },
+  "devDependencies": {
+    "@fluentui/tokens": "^1.0.0-alpha.24",
+    "@fluentui/web-components": "^3.2.1",
+    "@types/qrcode": "^1.5.6",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "electron": "^36.2.0",
+    "electron-builder": "^26.0.12",
+    "electron-vite": "^3.1.0",
+    "pinia": "^3.0.1",
+    "qrcode": "^1.5.4",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.7",
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0",
+    "vue-tsc": "^2.2.0"
+  },
+  "dependencies": {
+    "@fluere-vue/ui": "^0.5.0-alpha.1"
+  },
+  "desktopName": "musicly.desktop"
+}

@@ -1,0 +1,14 @@
+node_modules
+out
+release
+*.log
+*.tsbuildinfo
+.DS_Store
+.probe/
+.vscode/
+.idea/
+*.local
+
+# 本地临时文件（不要提交）
+.hifi/
+a.zip

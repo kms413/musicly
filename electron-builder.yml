@@ -1,0 +1,71 @@
+appId: io.github.kms413.musicly
+productName: Musicly
+copyright: AGPL-3.0-or-later © 2026 kms413
+
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - out/**
+  - package.json
+
+# ---------------------------------------------------------------- Linux ----
+linux:
+  icon: build/icons
+  category: AudioVideo;Audio
+  syncDesktopName: true
+  synopsis: Turn Bilibili into your music player
+  description: >-
+    A Fluent Design desktop music player for Bilibili. QR / SMS / password sign-in,
+    search and rankings, favourites import, DASH audio playback, layered lyrics,
+    desktop lyric overlay, downloads, tray and media keys.
+  target:
+    - target: deb
+      arch: [x64]
+    - target: AppImage
+      arch: [x64]
+  mimeTypes:
+    - x-scheme-handler/musicly
+
+deb:
+  artifactName: ${name}-${version}-${arch}.deb
+  packageCategory: sound
+  afterInstall: build/after-install.sh
+
+appImage:
+  artifactName: ${name}-${version}-${arch}.AppImage
+
+# -------------------------------------------------------------- Windows ----
+win:
+  icon: build/icons/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+  artifactName: ${productName}-${version}-win-${arch}.${ext}
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Musicly
+
+# ---------------------------------------------------------------- macOS ----
+mac:
+  icon: build/icons/icon.icns
+  category: public.app-category.music
+  identity: null
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  target:
+    - target: dmg
+      arch: [x64, arm64]
+    - target: zip
+      arch: [x64, arm64]
+  artifactName: ${productName}-${version}-mac-${arch}.${ext}
+
+dmg:
+  artifactName: ${productName}-${version}-mac-${arch}.${ext}

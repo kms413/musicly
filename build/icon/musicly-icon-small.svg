@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs>
+  <linearGradient id="plate" gradientUnits="userSpaceOnUse" x1="128" y1="16" x2="900" y2="1012">
+    <stop offset="0.00" stop-color="#6BCBFF"/><stop offset="0.30" stop-color="#2E90E6"/><stop offset="0.62" stop-color="#155F9F"/><stop offset="1.00" stop-color="#07294C"/>
+  </linearGradient>
+  <radialGradient id="pink" gradientUnits="userSpaceOnUse" cx="980" cy="1010" r="720">
+    <stop offset="0" stop-color="#FF6E9C" stop-opacity="0.42"/>
+    <stop offset="0.5" stop-color="#FF6E9C" stop-opacity="0.13"/>
+    <stop offset="1" stop-color="#FF6E9C" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="sky" gradientUnits="userSpaceOnUse" cx="120" cy="-80" r="820">
+    <stop offset="0" stop-color="#E4F7FF" stop-opacity="0.24"/>
+    <stop offset="0.5" stop-color="#E4F7FF" stop-opacity="0.07"/>
+    <stop offset="1" stop-color="#E4F7FF" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="shade" gradientUnits="userSpaceOnUse" x1="512" y1="652" x2="512" y2="1024">
+    <stop offset="0" stop-color="#00101F" stop-opacity="0"/>
+    <stop offset="1" stop-color="#00101F" stop-opacity="0.24"/>
+  </linearGradient>
+  <linearGradient id="glyph" gradientUnits="userSpaceOnUse" x1="330" y1="230" x2="670" y2="900">
+    <stop offset="0" stop-color="#FFFFFF"/>
+    <stop offset="0.68" stop-color="#F7FBFF"/>
+    <stop offset="1" stop-color="#DEEDFF"/>
+  </linearGradient>
+  <linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="512" y1="40" x2="512" y2="740">
+    <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.52"/>
+    <stop offset="0.45" stop-color="#FFFFFF" stop-opacity="0.09"/>
+    <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.02"/>
+  </linearGradient>
+  <linearGradient id="rimPink" gradientUnits="userSpaceOnUse" x1="1010" y1="1010" x2="660" y2="660">
+    <stop offset="0" stop-color="#FF8FB6" stop-opacity="0.75"/>
+    <stop offset="0.55" stop-color="#FF8FB6" stop-opacity="0.22"/>
+    <stop offset="1" stop-color="#FF8FB6" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="rimSky" gradientUnits="userSpaceOnUse" x1="40" y1="40" x2="360" y2="360">
+    <stop offset="0" stop-color="#E8FBFF" stop-opacity="0.85"/>
+    <stop offset="0.6" stop-color="#E8FBFF" stop-opacity="0.20"/>
+    <stop offset="1" stop-color="#E8FBFF" stop-opacity="0"/>
+  </linearGradient>
+  <clipPath id="clip"><path d="M266,40 L758,40 C882.8,40 984,141.2 984,266 L984,758 C984,882.8 882.8,984 758,984 L266,984 C141.2,984 40,882.8 40,758 L40,266 C40,141.2 141.2,40 266,40 Z"/></clipPath>
+</defs>
+  <g clip-path="url(#clip)">
+    <rect width="1024" height="1024" fill="url(#plate)"/>
+    <rect width="1024" height="1024" fill="url(#pink)"/>
+    <rect width="1024" height="1024" fill="url(#sky)"/>
+    <rect width="1024" height="1024" fill="url(#shade)"/>
+    <path d="M266,40 L758,40 C882.8,40 984,141.2 984,266 L984,758 C984,882.8 882.8,984 758,984 L266,984 C141.2,984 40,882.8 40,758 L40,266 C40,141.2 141.2,40 266,40 Z" fill="none" stroke="url(#rim)" stroke-width="9"/>
+    <path d="M266,40 L758,40 C882.8,40 984,141.2 984,266 L984,758 C984,882.8 882.8,984 758,984 L266,984 C141.2,984 40,882.8 40,758 L40,266 C40,141.2 141.2,40 266,40 Z" fill="none" stroke="url(#rimPink)" stroke-width="14"/>
+    <path d="M266,40 L758,40 C882.8,40 984,141.2 984,266 L984,758 C984,882.8 882.8,984 758,984 L266,984 C141.2,984 40,882.8 40,758 L40,266 C40,141.2 141.2,40 266,40 Z" fill="none" stroke="url(#rimSky)" stroke-width="12"/>
+  </g><g transform="translate(431.58,672.48) scale(1.0033)"><rect x="80.0" y="-448" width="84" height="521.08" fill="url(#glyph)"/><path fill="url(#glyph)" d="M 80.0,-404 C 80.0,-433 100.0,-448 132.0,-448 L 164.0,-448 C 293.2,-443.4 325.1,-320.4 273.4,-216.0 C 258.2,-304.2 233.9,-242.8 164.0,-296 L 164.0,-36 L 80.0,-36 Z"/><ellipse cx="0" cy="0" rx="160" ry="126" transform="rotate(-20)" fill="url(#glyph)"/></g></svg>

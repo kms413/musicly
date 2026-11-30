@@ -1,0 +1,246 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+env:
+  NODE_VERSION: '20'
+
+jobs:
+  # ---------------------------------------------------------------- Linux --
+  linux:
+    name: Linux · deb + AppImage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Verify tag matches package.json
+        run: |
+          node -e "
+            const pkg = require('./package.json');
+            const tag = process.env.GITHUB_REF_NAME.replace(/^v/, '');
+            if (pkg.version !== tag) {
+              console.error('tag ' + tag + ' != package.json ' + pkg.version);
+              process.exit(1);
+            }
+          "
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build bundles
+        run: npm run build
+
+      - name: Package deb + AppImage
+        run: npx electron-builder --linux --publish never
+
+      - name: Collect Arch metadata
+        run: |
+          mkdir -p release/pkg-meta
+          cp build/icons/512x512.png release/pkg-meta/icon.png
+          node -p "require('./package.json').version" > release/pkg-meta/version.txt
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-packages
+          path: |
+            release/*.deb
+            release/*.AppImage
+          if-no-files-found: error
+
+      - name: Upload unpacked app (for Arch packaging)
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-unpacked
+          path: release/linux-unpacked
+          if-no-files-found: error
+
+      - name: Upload Arch metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: pkg-meta
+          path: release/pkg-meta
+          if-no-files-found: error
+
+  # ----------------------------------------------------------------- Arch --
+  arch:
+    name: Arch · pacman
+    needs: linux
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+    steps:
+      - name: Install toolchain
+        run: |
+          pacman-key --init >/dev/null 2>&1 || true
+          pacman-key --populate archlinux >/dev/null 2>&1 || true
+          pacman -Sy --noconfirm --needed base-devel fakeroot binutils
+
+      - name: Fetch unpacked app
+        uses: actions/download-artifact@v4
+        with:
+          name: linux-unpacked
+          path: /tmp/src
+
+      - name: Fetch metadata (icon + version)
+        uses: actions/download-artifact@v4
+        with:
+          name: pkg-meta
+          path: /tmp/meta
+
+      - name: Build pacman package
+        run: |
+          set -euo pipefail
+          VER="$(cat /tmp/meta/version.txt)"
+
+          mkdir -p /tmp/build
+          cp -r /tmp/src/. /tmp/build/linux-unpacked
+          cp /tmp/meta/icon.png /tmp/build/icon.png
+          printf '%s\n' \
+            '[Desktop Entry]' \
+            'Name=Musicly' \
+            'Comment=把 B 站变成你的音乐播放器' \
+            'Exec=/opt/musicly/musicly %U' \
+            'Terminal=false' \
+            'Type=Application' \
+            'Icon=musicly' \
+            'Categories=AudioVideo;Audio;' \
+            'StartupWMClass=Musicly' \
+            'MimeType=x-scheme-handler/musicly;' > /tmp/build/musicly.desktop
+
+          cat > /tmp/build/PKGBUILD <<PKGBUILD
+          pkgname=musicly-bin
+          pkgver=${VER}
+          pkgrel=1
+          pkgdesc='把 B 站变成音乐播放器的 Fluent Design 桌面客户端'
+          arch=('x86_64')
+          url='https://github.com/kms413/musicly'
+          license=('AGPL-3.0-or-later')
+          depends=('gtk3' 'nss' 'libxss' 'libnotify' 'alsa-lib' 'libxtst' 'libdrm' 'mesa' 'xdg-utils')
+          provides=('musicly')
+          conflicts=('musicly')
+          options=('!strip')
+          source=()
+          sha256sums=()
+
+          package() {
+            install -dm755 "\$pkgdir/opt/musicly"
+            cp -r "\$startdir/linux-unpacked/." "\$pkgdir/opt/musicly/"
+            install -dm755 "\$pkgdir/usr/bin"
+            ln -sf /opt/musicly/musicly "\$pkgdir/usr/bin/musicly"
+            install -Dm644 "\$startdir/musicly.desktop" "\$pkgdir/usr/share/applications/musicly.desktop"
+            install -Dm644 "\$startdir/icon.png" "\$pkgdir/usr/share/pixmaps/musicly.png"
+          }
+          PKGBUILD
+
+          useradd -m builder
+          chown -R builder /tmp/build
+          su builder -c 'cd /tmp/build && makepkg -f --noconfirm'
+
+      - name: Upload pacman package
+        uses: actions/upload-artifact@v4
+        with:
+          name: arch-package
+          path: /tmp/build/*.pkg.tar.zst
+          if-no-files-found: error
+
+  # -------------------------------------------------------------- Windows --
+  windows:
+    name: Windows · NSIS installer
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build bundles
+        run: npm run build
+
+      - name: Package NSIS installer
+        run: npx electron-builder --win --publish never
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-packages
+          path: |
+            release/*.exe
+            release/*.blockmap
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------- macOS --
+  macos:
+    name: macOS · dmg + zip
+    runs-on: macos-latest
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build bundles
+        run: npm run build
+
+      - name: Package dmg + zip (x64 + arm64)
+        run: npx electron-builder --mac --publish never
+
+      - name: Upload disk images
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-packages
+          path: |
+            release/*.dmg
+            release/*.zip
+          if-no-files-found: error
+
+  # -------------------------------------------------------------- publish --
+  publish:
+    name: Publish GitHub Release
+    needs: [linux, arch, windows, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: List collected artifacts
+        run: ls -lh dist
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/*.deb
+            dist/*.AppImage
+            dist/*.pkg.tar.zst
+            dist/*.exe
+            dist/*.blockmap
+            dist/*.dmg
+            dist/*.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
